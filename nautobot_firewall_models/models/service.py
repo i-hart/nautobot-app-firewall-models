@@ -50,7 +50,18 @@ class ApplicationObject(PrimaryModel):
         verbose_name="Default Type",
     )
     name = models.CharField(
-        max_length=CHARFIELD_MAX_LENGTH, unique=True, help_text="Name descriptor for an application object type."
+        max_length=CHARFIELD_MAX_LENGTH
+    )
+# removed from name for panorama ssot
+#, unique=True, help_text="Name descriptor for an application object type."
+#    )
+# added below for panorama ssot
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="application_objects",
+       # null=True,
+       # blank=True,
     )
     default_ip_protocol = models.CharField(
         max_length=CHARFIELD_MAX_LENGTH,
@@ -69,6 +80,7 @@ class ApplicationObject(PrimaryModel):
 
         ordering = ["name"]
         verbose_name_plural = "Application Objects"
+        unique_together = [["logical_group", "name"]]
 
     def get_application_info(self):
         """Method to Return the actual ApplicationObject type."""
@@ -105,7 +117,17 @@ class ApplicationObjectGroup(PrimaryModel):
 
     description = models.CharField(max_length=1024, blank=True)
     name = models.CharField(
-        max_length=CHARFIELD_MAX_LENGTH, unique=True, help_text="Name descriptor for a group application objects."
+        max_length=CHARFIELD_MAX_LENGTH
+    )
+# removed from name for panorama ssot
+#, unique=True, help_text="Name descriptor for a group application objects."
+#    )
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="application_object_groups",
+       # null=True,
+       # blank=True,
     )
     application_objects = models.ManyToManyField(
         to="nautobot_firewall_models.ApplicationObject",
@@ -124,6 +146,7 @@ class ApplicationObjectGroup(PrimaryModel):
 
         ordering = ["name"]
         verbose_name_plural = "Application Object Groups"
+        unique_together = [["logical_group", "name"]]
 
     def __str__(self):
         """Stringify instance."""
@@ -148,6 +171,14 @@ class ServiceObject(PrimaryModel):
         blank=True,
     )
     name = models.CharField(max_length=CHARFIELD_MAX_LENGTH, help_text="Name of the service (e.g. HTTP)")
+# added for panorama ssot
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="service_objects",
+       # null=True,
+       # blank=True,
+    )
     port = models.CharField(
         blank=True,
         validators=[validators.validate_port],
@@ -173,6 +204,9 @@ class ServiceObject(PrimaryModel):
 
         ordering = ["name"]
         verbose_name_plural = "Service Objects"
+# added for panorama ssot
+        unique_together = [["logical_group", "name"]]
+
 
     def __str__(self):
         """Stringify instance."""
@@ -203,7 +237,17 @@ class ServiceObjectGroup(PrimaryModel):
         max_length=1024,
         blank=True,
     )
-    name = models.CharField(max_length=CHARFIELD_MAX_LENGTH, unique=True)
+    name = models.CharField(max_length=CHARFIELD_MAX_LENGTH)
+# removed for panorama ssot
+#, unique=True)
+# added below for panorama ssot
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="service_object_groups",
+       # null=True,
+       # blank=True,
+    )
     service_objects = models.ManyToManyField(
         to="nautobot_firewall_models.ServiceObject",
         blank=True,
@@ -221,6 +265,7 @@ class ServiceObjectGroup(PrimaryModel):
 
         ordering = ["name"]
         verbose_name_plural = "Service Object Groups"
+        unique_together = [["logical_group", "name"]]
 
     def __str__(self):
         """Stringify instance."""

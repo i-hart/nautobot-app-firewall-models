@@ -33,6 +33,25 @@ class NATPolicyRule(PrimaryModel):
 
     # Metadata
     name = models.CharField(max_length=CHARFIELD_MAX_LENGTH)
+## added for panorama ssot
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="nat_policy_rules",
+       # null=True,
+       # blank=True,
+    )
+
+    rulebase = models.CharField(
+        max_length=10,
+        choices=[
+            ("pre", "Pre-Rulebase"),
+            ("post", "Post-Rulebase"),
+            ("local", "Local Rulebase"),
+        ],
+    #    null=True,
+    #    blank=True,
+    )    
     remark = models.BooleanField(default=False)
     log = models.BooleanField(default=False)
     status = StatusField(
@@ -42,7 +61,10 @@ class NATPolicyRule(PrimaryModel):
     )
     request_id = models.CharField(max_length=CHARFIELD_MAX_LENGTH, blank=True, verbose_name="Request ID")
     description = models.CharField(max_length=1024, blank=True)
-    index = models.PositiveSmallIntegerField(null=True, blank=True)
+# original
+#    index = models.PositiveSmallIntegerField(null=True, blank=True)
+# added for panorama_ssot
+    index = models.PositiveIntegerField()
 
     # Data that can not undergo a translation
     source_zone = models.ForeignKey(
@@ -195,9 +217,15 @@ class NATPolicyRule(PrimaryModel):
     class Meta:
         """Meta class."""
 
-        ordering = ["index"]
+#orig#        ordering = ["index"]
+        ordering = ["logical_group", "rulebase", "index"]
         verbose_name = "NAT Policy Rule"
         verbose_name_plural = "NAT Policy Rules"
+## added for panorama_ssot
+        unique_together = [
+            ["logical_group", "rulebase", "index"],
+            ["logical_group", "rulebase", "name"],
+        ]
 
     def rule_details(self):
         """Convenience method to convert to more consumable dictionary."""

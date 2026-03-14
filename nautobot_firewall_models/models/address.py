@@ -153,8 +153,19 @@ class AddressObject(PrimaryModel):
         blank=True,
     )
     name = models.CharField(
-        max_length=CHARFIELD_MAX_LENGTH, unique=True, help_text="Name descriptor for an address object type."
-    )
+        max_length=CHARFIELD_MAX_LENGTH) 
+# commented out for panorama ssot 
+#unique=True, help_text="Name descriptor for an address object type."
+#    )
+
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="address_objects",
+       # null=True,
+       # blank=True,
+)
+
     fqdn = models.ForeignKey(
         to="nautobot_firewall_models.FQDN",
         on_delete=models.PROTECT,
@@ -193,6 +204,8 @@ class AddressObject(PrimaryModel):
 
         ordering = ["name"]
         verbose_name_plural = "Address Objects"
+        ## added for panorama ssot
+        unique_together = [["logical_group", "name"]]
 
     def get_address_info(self):
         """Method to Return the actual AddressObject type."""
@@ -249,7 +262,18 @@ class AddressObjectGroup(PrimaryModel):
         blank=True,
     )
     name = models.CharField(
-        max_length=CHARFIELD_MAX_LENGTH, unique=True, help_text="Name descriptor for a group address objects."
+        max_length=CHARFIELD_MAX_LENGTH
+    )
+# commented out for panorama ssot
+#, unique=True, help_text="Name descriptor for a group address objects."
+#    )
+# added below for panorama ssot
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="address_object_groups",
+       # null=True,
+       # blank=True,
     )
     address_objects = models.ManyToManyField(
         to="nautobot_firewall_models.AddressObject",
@@ -268,6 +292,8 @@ class AddressObjectGroup(PrimaryModel):
 
         ordering = ["name"]
         verbose_name_plural = "Address Object Groups"
+# commented out for panorama ssot
+        unique_together = [["logical_group", "name"]]
 
     def __str__(self):
         """Stringify instance."""

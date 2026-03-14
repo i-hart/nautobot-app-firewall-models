@@ -36,6 +36,26 @@ class PolicyRule(PrimaryModel):
     source_users = models.ManyToManyField(
         blank=True, to="nautobot_firewall_models.UserObject", related_name="policy_rules", verbose_name="Source Users"
     )
+## added for panorama ssot
+    logical_group = models.ForeignKey(
+        to="nautobot_firewall_models.LogicalGroup",
+        on_delete=models.CASCADE,
+        related_name="policy_rules",
+       # null=True,
+       # blank=True,
+    )
+
+    rulebase = models.CharField(
+        max_length=10,
+        choices=[
+            ("pre", "Pre-Rulebase"),
+            ("post", "Post-Rulebase"),
+            ("local", "Local Rulebase"),
+        ],
+    #    null=True,
+    #    blank=True,
+    )
+
     source_user_groups = models.ManyToManyField(
         blank=True,
         to="nautobot_firewall_models.UserObjectGroup",
@@ -123,8 +143,8 @@ class PolicyRule(PrimaryModel):
     )
     request_id = models.CharField(max_length=CHARFIELD_MAX_LENGTH, blank=True, verbose_name="Request ID")
     description = models.CharField(max_length=1024, blank=True)
-    index = models.PositiveSmallIntegerField(null=True, blank=True)
-
+#    index = models.PositiveSmallIntegerField(null=True, blank=True)
+    index = models.PositiveIntegerField()
     clone_fields = [
         "source_users",
         "source_user_groups",
@@ -146,10 +166,16 @@ class PolicyRule(PrimaryModel):
 
     class Meta:
         """Meta class."""
-
-        ordering = ["index", "name"]
+# removed for panorama ssot
+#        ordering = ["index", "name"]
+# replace with below
+        ordering = ["logical_group", "rulebase", "index"]
         verbose_name_plural = "Policy Rules"
-
+# added for panorama ssot
+        unique_together = [
+            ["logical_group", "rulebase", "index"],
+            ["logical_group", "rulebase", "name"],
+        ]
     def rule_details(self):
         """Convience method to convert to more consumable dictionary."""
         row = {}

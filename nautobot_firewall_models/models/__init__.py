@@ -1,5 +1,11 @@
 """Load models."""
 
+from .firewall import (
+    ControlPlaneSystem,
+    VirtualSystem,
+    LogicalGroup,
+)
+
 from .address import (
     FQDN,
     AddressObject,
@@ -51,4 +57,8 @@ __all__ = (
     "UserObject",
     "UserObjectGroup",
     "Zone",
+# for firewall
+    "ControlPlaneSystem",
+    "LogicalGroup"
+    "VirtualSystem",
 )
